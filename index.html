@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>CRUD Google Spreadsheet</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+    padding:30px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 3px 10px rgba(0,0,0,.1);
+}
+
+h2{
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+}
+
+select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+}
+
+button{
+    padding:10px 20px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table th{
+    background:#2196f3;
+    color:white;
+    padding:10px;
+}
+
+table td{
+    border:1px solid #ddd;
+    padding:8px;
+}
+
+.edit{
+    background:orange;
+    color:white;
+    border:none;
+    padding:5px 10px;
+}
+
+.delete{
+    background:red;
+    color:white;
+    border:none;
+    padding:5px 10px;
+}
+
+.save{
+    background:#2196f3;
+    color:white;
+    border:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>CRUD Google Spreadsheet</h2>
+
+<input type="hidden" id="id">
+
+<input id="nama" placeholder="Nama">
+
+<input id="kategori" placeholder="Kategori">
+
+<input id="keterangan" placeholder="Keterangan">
+
+<select id="status">
+<option>Aktif</option>
+<option>Nonaktif</option>
+</select>
+
+<button class="save" onclick="saveData()">Simpan</button>
+
+<table>
+
+<thead>
+
+<tr>
+<th>ID</th>
+<th>Nama</th>
+<th>Kategori</th>
+<th>Keterangan</th>
+<th>Status</th>
+<th>Aksi</th>
+</tr>
+
+</thead>
+
+<tbody id="tbody"></tbody>
+
+</table>
+
+</div>
+
+<script>
+
+const API="https://script.google.com/macros/s/AKfycbxPA8af6PTtlBRJqfUBiPZCjsll6z8xF8WKM6eMpmvYAj_Z7B2TrzuZEbFUsot4t1M/exec";
+
+loadData();
+
+async function post(data){
+
+const res=await fetch(API,{
+method:"POST",
+body:JSON.stringify(data)
+});
+
+return await res.json();
+
+}
+
+async function loadData(){
+
+const res=await post({
+action:"read"
+});
+
+let html="";
+
+res.data.forEach(r=>{
+
+html+=`
+<tr>
+
+<td>${r.ID}</td>
+
+<td>${r.NAMA}</td>
+
+<td>${r.KATEGORI}</td>
+
+<td>${r.KETERANGAN}</td>
+
+<td>${r.STATUS}</td>
+
+<td>
+
+<button class="edit"
+onclick='editData(${JSON.stringify(r)})'>Edit</button>
+
+<button class="delete"
+onclick="deleteData('${r.ID}')">Hapus</button>
+
+</td>
+
+</tr>
+`;
+
+});
+
+tbody.innerHTML=html;
+
+}
+
+async function saveData(){
+
+let data={
+nama:nama.value,
+kategori:kategori.value,
+keterangan:keterangan.value,
+status:status.value
+};
+
+if(id.value==""){
+
+data.action="create";
+
+}else{
+
+data.action="update";
+data.id=id.value;
+
+}
+
+await post(data);
+
+clearForm();
+
+loadData();
+
+}
+
+function editData(r){
+
+id.value=r.ID;
+
+nama.value=r.NAMA;
+
+kategori.value=r.KATEGORI;
+
+keterangan.value=r.KETERANGAN;
+
+status.value=r.STATUS;
+
+window.scrollTo({
+top:0,
+behavior:"smooth"
+});
+
+}
+
+async function deleteData(idData){
+
+if(!confirm("Hapus data?")) return;
+
+await post({
+action:"delete",
+id:idData
+});
+
+loadData();
+
+}
+
+function clearForm(){
+
+id.value="";
+
+nama.value="";
+
+kategori.value="";
+
+keterangan.value="";
+
+status.value="Aktif";
+
+}
+
+</script>
+
+</body>
+</html>
